@@ -3,7 +3,21 @@ import assert from "node:assert/strict";
 import "../extension/shared/ui-language.js";
 import { DEFAULT_SETTINGS, normalizeSettings } from "../extension/shared/preferences.js";
 import { createSettingsStore } from "../extension/shared/settings-store.js";
+import { VOICE_PACKS, packById } from "../extension/shared/voice-pack-catalogue.js";
 const ui = globalThis.BridgeI18n;
+
+test("имена голосов в английском интерфейсе переводятся без изменения сохранённого идентификатора", () => {
+  const voice = packById("en_US-john-medium");
+  const identity = voice.voiceName;
+  ui.setLocale("en");
+  assert.equal(ui.translate("Джон · мужской · 61 МБ"), "John · male · 61 MB");
+  assert.equal(ui.translate("Кристин · женский · 61 МБ"), "Kristin · female · 61 MB");
+  assert.equal(ui.translate(`${identity} · Мужской`), "Bridge — John (local) · Male");
+  assert.equal(voice.voiceName, identity);
+  for (const pack of VOICE_PACKS) assert.ok(!/[А-Яа-яЁё]/.test(ui.translate(pack.voiceName)), pack.id);
+  ui.setLocale("ru");
+  assert.equal(ui.translate(identity), identity);
+});
 
 test("язык интерфейса нормализуется независимо от исходного языка и голоса", () => {
   const settings = normalizeSettings({ ...DEFAULT_SETTINGS, uiLanguage: "uz", sourceLanguage: "ko-KR", language: "ru-RU", voiceName: "Installed voice" });

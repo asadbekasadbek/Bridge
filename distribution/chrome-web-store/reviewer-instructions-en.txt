@@ -15,4 +15,4 @@ Translation: the main video service supplies its translated captions. Other supp
 
 All JS/WASM and third-party license/source notices are packaged. Downloaded .onnx/.json files are pinned acoustic model data, not remote JS/WASM. Subtitle text/audio stay local. No developer telemetry or cloud speech endpoint is used.
 
-Listing demo screenshots show real extension controls with a locally authored demonstration video, not a claim of universal caption/translation support on every live video.
+English and Russian listing screenshots are captured separately with the matching Bridge interface language and a locally authored demonstration video. They show real extension controls; they do not claim universal caption/translation support on every live video.

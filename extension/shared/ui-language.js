@@ -9,6 +9,27 @@
   const roots = new Set(), listeners = new Set(), languageCache = new Map();
   const messages = [
     // BEGIN MESSAGES
+    // Display aliases only: stored voiceName values and model IDs stay unchanged.
+    ["Керстин", "Kerstin", "Kerstin"],
+    ["Bridge — Керстин (локальный)", "Bridge — Kerstin (local)", "Bridge — Kerstin (mahalliy)"],
+    ["Торстен", "Thorsten", "Thorsten"],
+    ["Bridge — Торстен (локальный)", "Bridge — Thorsten (local)", "Bridge — Thorsten (mahalliy)"],
+    ["Джон", "John", "John"],
+    ["Bridge — Джон (локальный)", "Bridge — John (local)", "Bridge — John (mahalliy)"],
+    ["Кристин", "Kristin", "Kristin"],
+    ["Bridge — Кристин (локальный)", "Bridge — Kristin (local)", "Bridge — Kristin (mahalliy)"],
+    ["Давид", "David", "David"],
+    ["Bridge — Давид (локальный)", "Bridge — David (local)", "Bridge — David (mahalliy)"],
+    ["Исеке", "Iseke", "Iseke"],
+    ["Bridge — Исеке (локальный)", "Bridge — Iseke (local)", "Bridge — Iseke (mahalliy)"],
+    ["Рая", "Raya", "Raya"],
+    ["Bridge — Рая (локальный)", "Bridge — Raya (local)", "Bridge — Raya (mahalliy)"],
+    ["Фабер", "Faber", "Faber"],
+    ["Bridge — Фабер (локальный)", "Bridge — Faber (local)", "Bridge — Faber (mahalliy)"],
+    ["Денис", "Denis", "Denis"],
+    ["Bridge — Денис (локальный)", "Bridge — Denis (local)", "Bridge — Denis (mahalliy)"],
+    ["Ирина", "Irina", "Irina"],
+    ["Bridge — Ирина (локальный)", "Bridge — Irina (local)", "Bridge — Irina (mahalliy)"],
     ["Язык интерфейса Bridge", "Bridge interface language", "Bridge interfeysi tili"],
     ["Только кнопки и настройки. Языки видео и голоса не меняются.", "Buttons and settings only. Video and voice languages stay the same.", "Faqat tugmalar va sozlamalar. Video va ovoz tillari o‘zgarmaydi."],
     ["Не удалось сохранить язык интерфейса.", "Could not save the interface language.", "Interfeys tilini saqlab bo‘lmadi."],

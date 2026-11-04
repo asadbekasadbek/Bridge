@@ -1,0 +1,38 @@
+{
+  "version": "0.18.3",
+  "locale": "en",
+  "visibleEnglishUiChecked": true,
+  "browser": "151.0.7922.34",
+  "dimensions": "1280x800",
+  "captures": [
+    {
+      "name": "03-voice-library",
+      "uiLanguage": "en"
+    },
+    {
+      "name": "04-original-volume",
+      "uiLanguage": "en"
+    },
+    {
+      "name": "01-youtube-video",
+      "uiLanguage": "en"
+    },
+    {
+      "name": "02-youtube-shorts",
+      "uiLanguage": "en"
+    },
+    {
+      "name": "05-personal-settings",
+      "uiLanguage": "en"
+    }
+  ],
+  "firstScreenshots": [
+    "YouTube watch",
+    "YouTube Shorts"
+  ],
+  "shortsControlsClickable": true,
+  "extension": "real localized UI, real pinned voice installation and ONNX speech",
+  "sourceVideo": "locally authored demo fixtures; YouTube-like context labelled as demo",
+  "modelDownload": "pinned voice checked by the real installer; archived bytes available to the capture route",
+  "errors": []
+}

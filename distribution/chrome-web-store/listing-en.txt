@@ -1,27 +1,29 @@
-Bridge reads available video subtitles aloud with a voice you choose, helping you listen to translated captions without reading every line. Use it for captioned videos, lectures and lessons.
+Bridge reads available video subtitles aloud with a voice you choose. Listen to translated captions, lectures and lessons without reading every line on screen. Choose your result language and start speech directly in the video player.
 
-LISTEN AT YOUR OWN PACE
-Choose your result language, install the voice you need and start subtitle speech using the button in the player. You can also use a compatible local operating-system voice. No Bridge account or API key is required.
+Supported integrations include YouTube, TED, Vimeo, Udemy, Coursera and other players shown in the listing screenshot. Available text subtitles are required.
 
-SPEECH RUNS ON YOUR COMPUTER
-Speech is synthesized locally. Subtitle text and audio are not sent to the developer or a cloud speech service. The catalogue contains 53 voice packs for 49 languages. Each voice is installed separately, with its size, source and terms shown before download. Other languages are not downloaded automatically. You can remove an installed pack and install it again later.
-
-CONTROLS IN THE VIDEO PLAYER
-• Choose English, Russian or Uzbek for Bridge's buttons and settings.
-• Select the source language and result language separately.
-• Choose automatic or manual male/female voice selection where suitable voices are available.
+FEATURES
+• Choose the source language and the language for translation and speech separately.
+• Set Bridge's buttons and settings to English, Russian or Uzbek.
+• Use male and female voices where available for your chosen language, with manual or automatic selection.
 • Adjust speech speed and volume.
-• Lower the original audio smoothly during each spoken phrase.
+• Smoothly lower the original video audio during speech.
 • Stop speech when you pause or seek.
 • Hide the subtitle text while keeping speech enabled.
-• Save your preferences and preview a voice with sample text.
+• Save preferences on your device and preview a voice with sample text.
 
-TRANSLATION AND AVAILABLE TRACKS
-On YouTube, the website provides translated captions. In other supported players, Bridge selects an available caption track in your chosen language. If no such track is available, it uses Chrome's local Translator API in Chrome 138 or later, when the browser and language pair support it. The first voice or translation-data download requires an internet connection. Access to the video and its captions still depends on the website.
+GET STARTED
+1. After installation, open Bridge settings using the extension icon.
+2. Choose your interface language and result language.
+3. Install the voice you need or select a compatible local system voice.
+4. Open a captioned video and press the Bridge button in the player.
 
-Other supported services include TED, Vimeo, Udemy and Coursera. The listing screenshot shows the full supported-platform list. You need your own access to restricted content.
+VOICES AND TRANSLATION
+The catalogue includes 53 voice packs for 49 languages. Each voice is installed separately, with its size, source and usage terms shown before download. Other voices are not downloaded automatically. Remove an unwanted pack and install it again whenever you need it.
 
-BEFORE YOU INSTALL
-Bridge works with available text subtitles. It does not transcribe speech from arbitrary videos. Not every language, translation pair or player is supported. Voice packs have different usage terms, available in their cards before installation. After a voice pack is installed, the voice preview works offline; this does not make online video websites available offline.
+On YouTube, the website provides translated captions. In other supported players, Bridge uses an available caption track in your chosen language or Chrome's local Translator in Chrome 138 or later, when the browser, device and language pair are supported. A language being listed in the voice catalogue does not guarantee translation support.
 
-Memory-saving mode is enabled by default: a limited cache, one acoustic model in memory and engine release after inactivity. Neural speech speed depends on your computer. A local operating-system voice may be a lighter alternative.
+Speech is generated on your computer. Subtitle text and audio are not sent to the developer or a cloud speech service. No Bridge account is required. Memory-saving mode is enabled by default.
+
+PLEASE NOTE
+Bridge reads text subtitles; it does not transcribe speech from arbitrary videos. Availability depends on the caption tracks, languages and player. The first voice or translation-data download requires internet access. After a voice is installed, its preview works offline; online videos and captions still depend on the website. Local speech speed depends on your computer.

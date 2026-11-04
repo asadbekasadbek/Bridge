@@ -1,0 +1,14 @@
+{
+  "kind": "additional illustration based on a user-supplied screenshot",
+  "tool": "built-in image_gen",
+  "date": "2026-10-27",
+  "source": "user-shorts-light.png",
+  "outputs": {
+    "ru": "../../ru/additional/shorts-light.png",
+    "en": "../../en/additional/shorts-light.png"
+  },
+  "dimensions": "1280x800",
+  "notAnAutomatedBrowserCapture": true,
+  "mainScreenshotsUnchanged": true,
+  "promptFile": "shorts-light-prompts.json"
+}

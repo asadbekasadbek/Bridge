@@ -1,6 +1,6 @@
 # Bridge — Subtitle Voice & Translation
 
-[![Version](https://img.shields.io/badge/version-0.18.2-3856f6)](https://github.com/asadbekasadbek/Bridge/releases)
+[![Version](https://img.shields.io/badge/version-0.18.3-3856f6)](https://github.com/asadbekasadbek/Bridge/releases)
 [![GitHub release asset downloads](https://img.shields.io/github/downloads/asadbekasadbek/Bridge/total?label=GitHub%20downloads&color=3856f6)](https://github.com/asadbekasadbek/Bridge/releases)
 
 [English](#english) · [Русский](#русский)
@@ -9,7 +9,18 @@
 
 Bridge is a Chrome extension that reads available video subtitles aloud and helps you listen to translated captions. Speech runs on your computer with separately installed voice packs or a compatible local system voice.
 
-**Current version: 0.18.2.** English and Russian store metadata and documentation are included. The YouTube notification fix from 0.18.1 is retained: track names, “auto-generated” notices and the settings hint are excluded from subtitle speech.
+**Current version: 0.18.3.** English and Russian store text and separate screenshot sets are included. Voice display names follow the interface language; saved voice identities remain unchanged. The YouTube notification fix from 0.18.1 is retained: track names, “auto-generated” notices and the settings hint are excluded from subtitle speech.
+
+### YouTube videos and Shorts
+
+Choose a language in ⚙, turn on voiceover with ▶ and listen along with the video.
+These authored demo scenes show the actual Bridge controls. Available subtitles are required.
+
+| YouTube videos | YouTube Shorts |
+| --- | --- |
+| [![Bridge voiceover on a YouTube video](distribution/chrome-web-store/assets/en/screenshots/01-youtube-video.png)](distribution/chrome-web-store/assets/en/screenshots/01-youtube-video.png) | [![Compact Bridge voiceover controls on YouTube Shorts](distribution/chrome-web-store/assets/en/screenshots/02-youtube-shorts.png)](distribution/chrome-web-store/assets/en/screenshots/02-youtube-shorts.png) |
+
+Additional illustration: [YouTube Shorts in light mode](distribution/chrome-web-store/assets/en/additional/shorts-light.png), based on a user-supplied screenshot.
 
 ### Features
 
@@ -37,7 +48,7 @@ The Chrome Web Store publication package is prepared; this repository does not y
 4. Open Bridge's settings, choose your interface and result languages, and install one voice or select a compatible local system voice.
 5. Open a supported video with captions and enable Bridge in the player.
 
-When a ZIP is available in [GitHub Releases](https://github.com/asadbekasadbek/Bridge/releases), you can instead extract that extension ZIP into a permanent folder and load it in the same way. Use `bridge-0.18.2-lite.zip`, not the larger publisher-materials archive.
+When a ZIP is available in [GitHub Releases](https://github.com/asadbekasadbek/Bridge/releases), you can instead extract that extension ZIP into a permanent folder and load it in the same way. Use `bridge-0.18.3-lite.zip`, not the larger publisher-materials archive.
 
 To update, replace the files in the same folder, click **Reload** for Bridge in `chrome://extensions`, and reload video tabs. Keep the same installation to retain settings and installed voice packs. End users do not need Node.js, a server or an API key.
 
@@ -76,11 +87,11 @@ npm run package
 npm run store:kit
 ```
 
-Outputs: `dist/bridge-0.18.2-lite.zip` and `dist/bridge-chrome-web-store-0.18.2.zip`. Build outputs are ignored by Git; upload release files separately if you want to distribute them through Releases and count their downloads.
+Outputs: `dist/bridge-0.18.3-lite.zip` and `dist/bridge-chrome-web-store-0.18.3.zip`. Build outputs are ignored by Git; upload release files separately if you want to distribute them through Releases and count their downloads.
 
 Voice weights (`*.onnx`) are excluded from Git. The extension downloads chosen voices through its installer; normal checks and packaging do not require archived weights. Optional real-model tests and screenshot recapture need local test models; see [archive setup notes](archive/README.md).
 
-The store kit contains English and Russian titles, short descriptions and full descriptions, five screenshots, icons, promotional images, review instructions and a privacy-policy template. Extract it and open `START_HERE.html`. Select **English** and **Russian** separately in the store dashboard and paste the corresponding text. The package includes `_locales/en` and `_locales/ru` so both listing languages are available. Detailed instructions: [Chrome Web Store publishing guide](distribution/chrome-web-store/publishing-guide-ru.md).
+The store kit contains English and Russian titles, short descriptions and full descriptions, five screenshots per language, icons, shared promotional images, review instructions and a privacy-policy template. Extract it and open `START_HERE.html`. Select **English** and **Russian** separately in the store dashboard and paste the corresponding text. The package includes `_locales/en` and `_locales/ru` so both listing languages are available. Detailed instructions: [Chrome Web Store publishing guide](distribution/chrome-web-store/publishing-guide-ru.md).
 
 The publisher supplies their account/contact details, hosts the privacy policy at a public HTTPS URL, uploads the extension ZIP and submits it for review. Publication and search ranking are not guaranteed.
 
@@ -94,7 +105,18 @@ Technical reports: [caption-notification fix](docs/caption-notice-2026-10-26.md)
 
 Bridge — расширение Chrome, которое озвучивает доступные субтитры видео и помогает слушать их перевод. Речь создаётся на компьютере: отдельным голосовым пакетом или подходящим локальным голосом системы.
 
-**Текущая версия: 0.18.2.** Подготовлены документация и тексты карточки магазина на английском и русском. Сохранено исправление YouTube из 0.18.1: названия дорожек, «создано автоматически» и подсказка настроек не попадают в озвучку субтитров.
+**Текущая версия: 0.18.3.** Подготовлены отдельные английский и русский наборы скриншотов и текстов карточки. Имена голосов отображаются на языке интерфейса, сохранённые идентификаторы голосов остаются прежними. Сохранено исправление YouTube из 0.18.1: названия дорожек, «создано автоматически» и подсказка настроек не попадают в озвучку субтитров.
+
+### Обычные видео YouTube и Shorts
+
+Выберите язык в ⚙, включите озвучку кнопкой ▶ и слушайте вместе с видео.
+На авторских демороликах показаны настоящие кнопки Bridge. Нужны доступные субтитры.
+
+| Обычные видео YouTube | YouTube Shorts |
+| --- | --- |
+| [![Озвучка видео YouTube через Bridge](distribution/chrome-web-store/assets/ru/screenshots/01-youtube-video.png)](distribution/chrome-web-store/assets/ru/screenshots/01-youtube-video.png) | [![Компактные кнопки озвучки Bridge в YouTube Shorts](distribution/chrome-web-store/assets/ru/screenshots/02-youtube-shorts.png)](distribution/chrome-web-store/assets/ru/screenshots/02-youtube-shorts.png) |
+
+Дополнительная иллюстрация: [YouTube Shorts в светлой теме](distribution/chrome-web-store/assets/ru/additional/shorts-light.png), на основе присланного снимка.
 
 ### Возможности
 
@@ -122,7 +144,7 @@ Bridge — расширение Chrome, которое озвучивает до
 4. В настройках Bridge выберите язык интерфейса и результата, установите один голос или выберите подходящий локальный голос системы.
 5. Откройте поддерживаемое видео с субтитрами и включите Bridge в плеере.
 
-Когда в [GitHub Releases](https://github.com/asadbekasadbek/Bridge/releases) появится ZIP, можно распаковать его в постоянную папку и установить так же. Нужен `bridge-0.18.2-lite.zip`, а не большой архив материалов для издателя.
+Когда в [GitHub Releases](https://github.com/asadbekasadbek/Bridge/releases) появится ZIP, можно распаковать его в постоянную папку и установить так же. Нужен `bridge-0.18.3-lite.zip`, а не большой архив материалов для издателя.
 
 Для обновления замените файлы в той же папке, нажмите **↻** у Bridge в `chrome://extensions` и обновите вкладки видео. Сохранение прежней установки сохраняет настройки и голосовые пакеты. Пользователям не нужны Node.js, сервер и API-ключ.
 
@@ -161,11 +183,11 @@ npm run package
 npm run store:kit
 ```
 
-Результат: `dist/bridge-0.18.2-lite.zip` и `dist/bridge-chrome-web-store-0.18.2.zip`. Каталог `dist` исключён из Git. Для распространения через Releases и подсчёта скачиваний файлы сборки загружаются в релиз отдельно.
+Результат: `dist/bridge-0.18.3-lite.zip` и `dist/bridge-chrome-web-store-0.18.3.zip`. Каталог `dist` исключён из Git. Для распространения через Releases и подсчёта скачиваний файлы сборки загружаются в релиз отдельно.
 
 Голосовые веса (`*.onnx`) исключены из Git. Расширение скачивает выбранные голоса через свой установщик; обычные проверки и сборка не требуют архивных весов. Для необязательных проверок настоящих моделей и пересъёмки скриншотов нужны локальные тестовые модели: [пояснения к архиву](archive/README.md).
 
-Комплект магазина содержит английские и русские названия, короткие и полные описания, пять скриншотов, иконки, баннеры, инструкцию проверяющему и шаблон политики. Распакуйте комплект и откройте `START_HERE.html`. В кабинете магазина по очереди выберите **English** и **Russian**, вставляя соответствующий текст. В пакете есть `_locales/en` и `_locales/ru`, поэтому карточке доступны оба языка. [Подробная инструкция](distribution/chrome-web-store/publishing-guide-ru.md).
+Комплект магазина содержит английские и русские названия, короткие и полные описания, по пять скриншотов на язык, иконки, общие баннеры, инструкцию проверяющему и шаблон политики. Распакуйте комплект и откройте `START_HERE.html`. В кабинете магазина по очереди выберите **English** и **Russian**, вставляя соответствующий текст. В пакете есть `_locales/en` и `_locales/ru`, поэтому карточке доступны оба языка. [Подробная инструкция](distribution/chrome-web-store/publishing-guide-ru.md).
 
 Издатель заполняет свои учётные данные/контакты, размещает политику по публичной HTTPS-ссылке, загружает ZIP расширения и отправляет его на проверку. Одобрение, публикация и место в поиске не гарантируются.
 

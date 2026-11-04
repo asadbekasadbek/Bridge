@@ -66,6 +66,9 @@ try {
   await options.getByRole("heading", { name: "Set up your voice" }).waitFor();
   assert.equal(await page.locator("#bridge-source-language").inputValue(), "ko-KR");
   assert.equal(await page.locator("#bridge-target-language").inputValue(), "ru-RU");
+  assert.equal(await options.locator("#voice").inputValue(), "Bridge — Денис (локальный)", "Локализация не меняет сохранённый голос");
+  assert.match(await options.locator("#voice option:checked").textContent(), /Denis/);
+  assert.ok(!/[А-Яа-яЁё]/.test(await options.locator("#voice option:checked").textContent()));
   assert.equal(await page.locator("html").getAttribute("lang"), "ru", "Bridge не меняет язык самого сайта");
   assert.equal(await page.locator(".ytp-caption-segment").innerText(), "Это настоящий переведённый текст.");
   assert.equal(await worker.evaluate(() => globalThis.uiStops), stops, "Язык интерфейса не прерывает речь");

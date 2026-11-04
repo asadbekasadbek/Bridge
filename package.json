@@ -1,6 +1,6 @@
 {
   "name": "bridge-youtube-voice",
-  "version": "0.18.2",
+  "version": "0.18.3",
   "private": true,
   "type": "module",
   "description": "Локальная озвучка субтитров видео и локальный перевод через Chrome Translator.",
