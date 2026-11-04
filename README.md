@@ -1,7 +1,13 @@
 # Bridge — Subtitle Voice & Translation
 
-[![Version](https://img.shields.io/badge/version-0.18.3-3856f6)](https://github.com/asadbekasadbek/Bridge/releases)
-[![GitHub release asset downloads](https://img.shields.io/github/downloads/asadbekasadbek/Bridge/total?label=GitHub%20downloads&color=3856f6)](https://github.com/asadbekasadbek/Bridge/releases)
+[![README views](https://hits.sh/github.com/asadbekasadbek/Bridge/blob/main/README.md.svg?label=README%20views&style=flat-square&color=204c39&labelColor=555555)](https://hits.sh/github.com/asadbekasadbek/Bridge/blob/main/README.md/)
+[![Downloads](https://img.shields.io/github/downloads/asadbekasadbek/Bridge/total?label=Downloads&style=flat-square&color=204c39&labelColor=555555)](https://github.com/asadbekasadbek/Bridge/releases)
+[![stars](https://img.shields.io/github/stars/asadbekasadbek/Bridge?label=stars&style=flat-square&color=204c39&labelColor=555555)](https://github.com/asadbekasadbek/Bridge/stargazers)
+[![forks](https://img.shields.io/github/forks/asadbekasadbek/Bridge?label=forks&style=flat-square&color=204c39&labelColor=555555)](https://github.com/asadbekasadbek/Bridge/forks)
+
+[![Version](https://img.shields.io/github/v/release/asadbekasadbek/Bridge?label=Version&display_name=tag&style=flat-square&color=b46940&labelColor=555555)](https://github.com/asadbekasadbek/Bridge/releases/latest)
+[![Chrome](https://img.shields.io/badge/Chrome-138%2B-204c39?style=flat-square&labelColor=555555)](https://developer.chrome.com/docs/ai/translator-api)
+[![UI languages](https://img.shields.io/badge/UI-EN%20%7C%20RU%20%7C%20UZ-204c39?style=flat-square&labelColor=555555)](#english)
 
 [English](#english) · [Русский](#русский)
 
@@ -70,11 +76,13 @@ All executable JS/WASM is bundled. Permissions are `storage`, `tts` and `offscre
 
 Voice terms differ; check each [model card](extension/voices/catalogue) before installation. Third-party notices, licences and corresponding sources are in [extension/licenses](extension/licenses). eSpeak NG is GPL-3.0-or-later. The whole distribution should not be described as MIT. The [privacy-policy source](distribution/chrome-web-store/privacy-policy.md) is available for the publisher to host publicly.
 
-### Downloads counter
+### README counters
 
-The badge above automatically reads **downloads of files attached to public GitHub Releases** using [Shields.io](https://shields.io/badges/git-hub-downloads-all-assets-all-releases). It counts release assets, not unique people, repository clones, **Code → Download ZIP**, or Chrome Web Store installations. See [GitHub's release statistics](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
+**README views** uses [Hits](https://github.com/silentsoft/hits) to count requests for this README's badge, starting when the counter was added. It is an approximate image-load count: previews and caching affect it, and it is not a count of unique visitors or GitHub's repository traffic.
 
-Before the first release is published, the badge displays **“no releases found”**. To start counting, publish a release from the repository's Releases page and attach the extension ZIP built below. Chrome installation/user statistics are separate and become available with a published store listing.
+**Downloads** automatically reads **downloads of files attached to public GitHub Releases** using [Shields.io](https://shields.io/badges/git-hub-downloads-all-assets-all-releases). It counts release assets, not unique people, repository clones, **Code → Download ZIP**, or Chrome Web Store installations. See [GitHub's release statistics](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
+
+Stars, forks and the latest published version update from GitHub through Shields.io; values may be cached. **Chrome 138+** refers to the local Translator API requirement. **UI EN | RU | UZ** lists the interface languages. Chrome Web Store installation/user statistics are separate.
 
 ### Build and publish
 
@@ -166,11 +174,13 @@ Bridge читает текстовые субтитры: он не распоз�
 
 Условия голосов различаются: проверяйте [карточку модели](extension/voices/catalogue) до установки. Лицензии, уведомления и соответствующие исходники компонентов находятся в [extension/licenses](extension/licenses). eSpeak NG имеет GPL-3.0-or-later; весь пакет нельзя объявлять MIT. Издателю подготовлен [текст политики конфиденциальности](distribution/chrome-web-store/privacy-policy.md) для размещения по публичной ссылке.
 
-### Счётчик скачиваний
+### Счётчики README
 
-Значок в начале README автоматически показывает **скачивания файлов из публичных GitHub Releases** через [Shields.io](https://shields.io/badges/git-hub-downloads-all-assets-all-releases). Это число скачиваний файлов релизов, а не уникальных людей, клонов репозитория, **Code → Download ZIP** или установок из Chrome Web Store. [Как GitHub считает скачивания релизов](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
+**README views** через [Hits](https://github.com/silentsoft/hits) считает обращения к бейджу этого README с момента добавления счётчика. Это приблизительное число загрузок картинки: предпросмотры и кэширование влияют на результат. Оно не показывает уникальных посетителей или статистику посещений репозитория GitHub.
 
-До первого опубликованного релиза значок показывает **«no releases found»**. Чтобы счётчик заработал, создайте релиз на странице Releases репозитория и прикрепите собранный ZIP расширения. Статистика установок/пользователей Chrome отдельная и появляется у опубликованной карточки магазина.
+**Downloads** автоматически показывает **скачивания файлов из публичных GitHub Releases** через [Shields.io](https://shields.io/badges/git-hub-downloads-all-assets-all-releases). Это число скачиваний файлов релизов, а не уникальных людей, клонов репозитория, **Code → Download ZIP** или установок из Chrome Web Store. [Как GitHub считает скачивания релизов](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
+
+Звёзды, форки и последняя опубликованная версия обновляются из GitHub через Shields.io; значения могут кэшироваться. **Chrome 138+** относится к требованиям локального Translator API. **UI EN | RU | UZ** — языки интерфейса. Статистика установок и пользователей Chrome Web Store ведётся отдельно.
 
 ### Сборка и публикация
 
