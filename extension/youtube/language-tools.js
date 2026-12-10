@@ -79,13 +79,16 @@
   };
   const captionRow = (player) => rows(player).find((row) => captionTitle.test(labelOf(row)) && row.getAttribute("role") !== "menuitemradio");
   const radios = (player) => rows(player).filter((row) => row.getAttribute("role") === "menuitemradio");
+  const shortsMoreButton = "ytd-shorts-player-controls #menu-button button, .ytdShortsPlayerControlsMenuButton button";
+  const shortsMenuTitle = (element) => element?.closest("yt-contextual-sheet-layout")
+    ?.querySelector('h2, [role="heading"], .ytContextualSheetLayoutHeaderTitle')?.textContent || "";
 
   async function selectShortsLanguage(player, scope, target, { signal, source, sourceLanguage }) {
     const doc = player.ownerDocument;
-    const more = scope.querySelector("ytd-shorts-player-controls #menu-button button, .ytdShortsPlayerControlsMenuButton button");
-    if (!more) throw new Error("Не найдено меню субтитров Shorts. Попробуйте другое короткое видео.");
+    const currentScope = () => player.closest(globalThis.BridgePlayerTools.shortsRenderer) || scope;
     const check = () => { if (signal.aborted || !player.isConnected) throw new DOMException("Запуск отменён", "AbortError"); };
-    const menuRows = () => [...doc.querySelectorAll('yt-sheet-view-model [role="menu"]')].filter(visible).flatMap((menu) => [...menu.querySelectorAll('[role="menuitem"], [role="menuitemradio"]')]).filter(visible);
+    const currentMenu = () => [...doc.querySelectorAll('yt-sheet-view-model [role="menu"]')].findLast(visible);
+    const menuRows = () => [...(currentMenu()?.querySelectorAll('[role="menuitem"], [role="menuitemradio"]') || [])].filter(visible);
     const captionItem = () => menuRows().find((row) => captionTitle.test(labelOf(row)) && row.getAttribute("role") === "menuitem");
     const options = () => menuRows().filter((row) => row.getAttribute("role") === "menuitemradio");
     const selectedText = (row) => row?.querySelector(".ytListItemViewModelSelectionText")?.textContent?.trim() || "";
@@ -105,12 +108,21 @@
     };
     signal.addEventListener("abort", close, { once: true });
     try {
-      const cc = scope.querySelector("button.ytmClosedCaptioningButtonButton");
+      const more = await waitFor(() => {
+        const button = currentScope().querySelector(shortsMoreButton);
+        return visible(button) && !button.disabled && button;
+      }, "Не найдено меню субтитров Shorts. Попробуйте другое короткое видео.");
+      const cc = currentScope().querySelector("button.ytmClosedCaptioningButtonButton");
       if (cc && cc.getAttribute("aria-pressed") !== "true") cc.click();
       const openRoot = async () => {
         check();
         if (!captionItem()) { more.click(); ownsMenu = true; }
         return waitFor(captionItem, "YouTube не предоставил меню субтитров для этого Shorts.");
+      };
+      const reopenRoot = async () => {
+        // Shorts closes the language sheet asynchronously after a selection.
+        await waitFor(() => captionItem() || !currentMenu(), "YouTube не закрыл список языков субтитров Shorts.");
+        return openRoot();
       };
       let root = await openRoot();
       const initial = selectedText(root);
@@ -120,7 +132,7 @@
         root.click();
         const row = await waitFor(() => options().find((item) => !/>>|»|→|➜/.test(labelOf(item)) && matchesLanguage(labelOf(item), sourceLanguage)), "В этом Shorts нет выбранной исходной дорожки субтитров.");
         original = labelOf(row); changed = row.getAttribute("aria-checked") !== "true";
-        row.click(); root = await openRoot();
+        row.click(); root = await reopenRoot();
         await waitFor(() => {
           const label = selectedText(captionItem());
           return !/>>|»|→|➜/.test(label) && matchesLanguage(label, sourceLanguage);
@@ -134,10 +146,12 @@
           const auto = options().find((row) => isTranslationMenu(labelOf(row)));
           if (!auto) throw new Error("В этом Shorts нет выбранного языка и автоперевода субтитров. Исходный текст не озвучивается.");
           auto.click();
-          destination = await waitFor(() => options().find((row) => matchesLanguage(labelOf(row), target)), "В автопереводе Shorts нет выбранного языка.");
+          // The previous panel can still show an ASR track in the target language.
+          destination = await waitFor(() => isTranslationMenu(shortsMenuTitle(currentMenu()))
+            && options().find((row) => matchesLanguage(labelOf(row), target)), "В автопереводе Shorts нет выбранного языка.");
         }
         destination.click(); changed = true;
-        root = await openRoot();
+        root = await reopenRoot();
       }
       await waitFor(() => accepts(selectedText(captionItem())), "YouTube не подтвердил выбранный язык субтитров Shorts.");
       return { sourceLabel: original || "дорожка Shorts", changed, originalMode: (sourceLanguage === "auto" ? source?.code : sourceLanguage)?.split("-")[0] === target.split("-")[0] };
@@ -145,7 +159,8 @@
   }
 
   async function selectLanguage(player, target, { signal, source = null, sourceLanguage = "auto", scope = player }) {
-    if (scope !== player && scope.querySelector("ytd-shorts-player-controls, .ytdShortsPlayerControlsMenuButton")) {
+    const shorts = player.ownerDocument.location.pathname.startsWith("/shorts/");
+    if (scope.querySelector(shortsMoreButton) || (shorts && !visible(player.querySelector(".ytp-subtitles-button")))) {
       return selectShortsLanguage(player, scope, target, { signal, source, sourceLanguage });
     }
     const manualSource = sourceLanguage !== "auto";
@@ -239,7 +254,7 @@
   }
   function isLanguageChoice(row) {
     if (row?.matches('yt-list-item-view-model[role="menuitemradio"]')) {
-      const title = row.closest("yt-contextual-sheet-layout")?.querySelector('h2, [role="heading"], .ytContextualSheetLayoutHeaderTitle')?.textContent || "";
+      const title = shortsMenuTitle(row);
       return captionTitle.test(title) || isTranslationMenu(title);
     }
     if (!row?.matches('.ytp-menuitem[role="menuitemradio"]')) return false;

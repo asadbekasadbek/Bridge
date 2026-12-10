@@ -6,9 +6,13 @@ body{margin:0;background:#10131c;color:white;font:16px Arial}header{padding:20px
 <main><ytd-reel-video-renderer id="active-short"><div class="player-container"><div id="shorts-player" class="html5-video-player"><video muted loop playsinline></video><div class="ytp-caption-window-container"></div></div><ytd-shorts-player-controls><div id="right-controls"><button class="ytmClosedCaptioningButtonButton" aria-label="Субтитры отключены." aria-pressed="false">CC</button><div id="menu-button"><button aria-label="Ещё">⋮</button></div></div></ytd-shorts-player-controls></div><div class="fixture-native-overlay"><a href="#native-title" onclick="event.preventDefault();document.documentElement.dataset.nativeClicks=String(Number(document.documentElement.dataset.nativeClicks||0)+1)">АЙФОН ВЫДЕРЖАЛ 32 ТЫСЯЧИ СГИБАНИЙ</a></div><div id="all-in-one-downloader-daniel"><button>Скачать на другом сайте</button></div></ytd-reel-video-renderer><ytd-reel-video-renderer id="next-short" hidden><div class="player-container"></div><p class="short-title">Следующее короткое видео</p></ytd-reel-video-renderer></main>
 <ytd-popup-container><yt-sheet-view-model hidden><yt-contextual-sheet-layout><h2></h2><yt-list-view-model role="menu"></yt-list-view-model></yt-contextual-sheet-layout></yt-sheet-view-model></ytd-popup-container>
 <script>
+  var ytInitialPlayerResponse = {"videoDetails":{"videoId":"shorts_auto"},"captions":{"playerCaptionsTracklistRenderer":{"captionTracks":[{"languageCode":"en","kind":"asr","name":{"simpleText":"English"}}]}}};
   const sheet=document.querySelector('yt-sheet-view-model'), menu=sheet.querySelector('[role="menu"]'), heading=sheet.querySelector('h2');
   const cc=document.querySelector('.ytmClosedCaptioningButtonButton');
-  const autoOnly=location.pathname.includes('auto'), missing=location.pathname.includes('missing');
+  const delayedMenu=location.pathname.includes('auto'), missing=location.pathname.includes('missing');
+  const controls=document.querySelector('ytd-shorts-player-controls'), controlsParent=controls.parentElement;
+  if(delayedMenu)controls.remove();
+  window.fixtureShowShortsControls=()=>controlsParent.append(controls);
   let selected='English', target='en';
   document.documentElement.dataset.captionLanguage=target;
   cc.onclick=()=>{const on=cc.getAttribute('aria-pressed')!=='true';cc.setAttribute('aria-pressed',on);document.querySelector('#shorts-player .ytp-caption-window-container').style.visibility=on?'visible':'hidden';};
@@ -18,11 +22,20 @@ body{margin:0;background:#10131c;color:white;font:16px Arial}header{padding:20px
     const label=document.createElement('span');label.className='ytListItemViewModelTitle';label.textContent=title;item.append(label);item.onclick=action;return item;
   }
   function show(title){sheet.hidden=false;heading.textContent=title;menu.replaceChildren();}
-  function choose(label,language){selected=label;target=language;document.documentElement.dataset.captionLanguage=language;sheet.hidden=true;}
+  function choose(label,language){
+    const apply=()=>{selected=label;target=language;document.documentElement.dataset.captionLanguage=language;document.documentElement.dataset.captionTrack=label;sheet.hidden=true;};
+    if(delayedMenu)setTimeout(apply,180);else apply();
+  }
   function translations(){show('Автоперевод');for(const [label,code]of[['Русский','ru'],['Deutsch','de']])menu.append(row(label,()=>choose('English >> '+label,code),true));}
-  function captions(){show('Субтитры');menu.append(row('English',()=>choose('English','en'),true));if(!autoOnly)menu.append(row('Русский',()=>choose('Русский','ru'),true));menu.append(row('Автоперевод',translations,true));}
+  function captions(){
+    show('Субтитры');
+    menu.append(row('English',()=>choose('English','en'),true));
+    const russian=delayedMenu?'Русский (создано автоматически)':'Русский';
+    menu.append(row(russian,()=>choose(russian,'ru'),true));
+    menu.append(row('Автоперевод',()=>{if(delayedMenu)setTimeout(translations,180);else translations();},true));
+  }
   function root(){show('Меню Shorts');if(!missing){const item=row('Субтитры',captions);const value=document.createElement('span');value.className='ytListItemViewModelSelectionText';value.textContent=selected;item.append(value);menu.append(item);}menu.append(row('Скорость воспроизведения',()=>{show('Скорость воспроизведения');menu.append(row('Обычная',()=>{sheet.hidden=true;},true));}));}
-  document.querySelector('#menu-button button').onclick=root;
+  controls.querySelector('#menu-button button').onclick=()=>{if(sheet.hidden)root();};
   document.addEventListener('keydown',(event)=>{if(event.key==='Escape')sheet.hidden=true;});
   window.fixtureCaption=(text)=>{const layer=document.querySelector('#shorts-player .ytp-caption-window-container');layer.replaceChildren();if(text){const span=document.createElement('span');span.className='ytp-caption-segment';span.textContent=text;layer.append(span);}};
   window.fixtureNextShort=()=>{

@@ -115,7 +115,9 @@ try {
   await page.locator('ytd-reel-video-renderer-cow#active-short > .bridge-shorts .bridge-youtube-toggle:not([disabled])').waitFor({ timeout: 5000 });
   await page.evaluate(async (url) => {const v=document.querySelector('#shorts-player video');v.src=url;await v.play();}, audio);
   await page.locator('.bridge-youtube-toggle').click();
-  await page.waitForFunction(() => document.documentElement.dataset.captionLanguage === "ru");
+  await page.waitForFunction(() => document.querySelector('#bridge-youtube-status').textContent.includes('выбираем перевод'));
+  await page.evaluate(() => window.fixtureShowShortsControls());
+  await page.waitForFunction(() => document.documentElement.dataset.captionTrack === "English >> Русский", undefined, { timeout: 6000 });
   await page.waitForFunction(() => document.querySelector('#bridge-youtube-status').textContent.includes('Ждём'));
   assert.equal(await page.locator('yt-sheet-view-model').isVisible(), false);
   await page.evaluate(() => window.fixtureCaption("Озвучка работает в новом плеере Shorts."));
