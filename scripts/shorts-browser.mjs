@@ -11,6 +11,7 @@ const profile = await mkdtemp(join(tmpdir(), "bridge-shorts-")), root = await mk
 const extensionPath = await createSpeechFixture(fileURLToPath(new URL("../extension/", import.meta.url)), join(root, "extension"));
 const output = fileURLToPath(new URL("../test-results/", import.meta.url)); await mkdir(output, { recursive: true });
 const shortsFixture = await readFile(new URL("../tests/fixtures/shorts.html", import.meta.url), "utf8");
+const shortsCowFixture = shortsFixture.replaceAll("ytd-reel-video-renderer", "ytd-reel-video-renderer-cow");
 const watchFixture = await readFile(new URL("../tests/fixtures/youtube.html", import.meta.url), "utf8");
 const wav = Buffer.alloc(44 + 16000 * 90);
 wav.write("RIFF"); wav.writeUInt32LE(wav.length - 8, 4); wav.write("WAVEfmt ", 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(16000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write("data", 36); wav.writeUInt32LE(wav.length - 44, 40);
@@ -27,8 +28,12 @@ try {
     chrome.tts.speak = (text, options, callback) => { globalThis.bridgeShortSpeech.push(text); callback(); options.onEvent({ type: "start" }); globalThis.bridgeCurrentEvent = options.onEvent; };
   });
   await context.route("https://www.youtube.com/**", (route) => {
-    requests.push(route.request().url());
-    return route.fulfill({ status: 200, contentType: "text/html", body: new URL(route.request().url()).pathname.startsWith("/shorts/") ? shortsFixture : watchFixture });
+    const url = route.request().url();
+    const path = new URL(url).pathname;
+    requests.push(url);
+    let body = path.startsWith("/shorts/") ? shortsFixture : watchFixture;
+    if (path === "/shorts/shorts_auto") body = shortsCowFixture;
+    return route.fulfill({ status: 200, contentType: "text/html", body });
   });
   // First visit the homepage, then navigate without a reload. The sender can
   // still report the original document URL; controls must initialize anyway.
@@ -107,12 +112,14 @@ try {
   await page.locator('.bridge-youtube-toggle:not([disabled])').waitFor();
   assert.equal(await page.locator('#all-in-one-downloader-daniel').isVisible(), false, "Выбор скрытия сохранился после перезагрузки");
   await page.goto("https://www.youtube.com/shorts/shorts_auto");
-  await page.locator('.bridge-youtube-toggle:not([disabled])').waitFor();
+  await page.locator('ytd-reel-video-renderer-cow#active-short > .bridge-shorts .bridge-youtube-toggle:not([disabled])').waitFor({ timeout: 5000 });
   await page.evaluate(async (url) => {const v=document.querySelector('#shorts-player video');v.src=url;await v.play();}, audio);
   await page.locator('.bridge-youtube-toggle').click();
   await page.waitForFunction(() => document.documentElement.dataset.captionLanguage === "ru");
   await page.waitForFunction(() => document.querySelector('#bridge-youtube-status').textContent.includes('Ждём'));
   assert.equal(await page.locator('yt-sheet-view-model').isVisible(), false);
+  await page.evaluate(() => window.fixtureCaption("Озвучка работает в новом плеере Shorts."));
+  await page.waitForFunction(() => document.querySelector('#bridge-youtube-status').textContent.includes('Озвучиваем'));
   assert.deepEqual(errors, []);
   assert.ok(requests.every((url) => url.startsWith("https://www.youtube.com/")));
   assert.equal(await page.locator('html').getAttribute('data-native-clicks'), null, "Клики не уходят в подпись Shorts");

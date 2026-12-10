@@ -1,4 +1,5 @@
 (() => {
+  const shortsRenderer = ":is(ytd-reel-video-renderer, yt-reel-video-renderer, ytd-reel-video-renderer-cow)";
   function visible(element) {
     if (!element?.isConnected || !element.getClientRects().length) return false;
     const style = getComputedStyle(element);
@@ -6,7 +7,7 @@
   }
   function findSurface(doc = document, path = location.pathname) {
     const shorts = path.startsWith("/shorts/");
-    const candidates = doc.querySelectorAll(shorts ? "#shorts-player, ytd-reel-video-renderer .html5-video-player, yt-reel-video-renderer .html5-video-player" : "#movie_player, .html5-video-player");
+    const candidates = doc.querySelectorAll(shorts ? `#shorts-player, ${shortsRenderer} .html5-video-player` : "#movie_player, .html5-video-player");
     const area = (element) => {
       const box = element.getBoundingClientRect();
       return Math.max(0, Math.min(innerWidth, box.right) - Math.max(0, box.left)) * Math.max(0, Math.min(innerHeight, box.bottom) - Math.max(0, box.top));
@@ -19,11 +20,11 @@
       if (visibleArea > largest) { player = candidate; video = candidateVideo; largest = visibleArea; }
     }
     if (!player || (shorts && !largest)) return null;
-    const scope = shorts ? player.closest("ytd-reel-video-renderer, yt-reel-video-renderer") || player : player;
+    const scope = shorts ? player.closest(shortsRenderer) || player : player;
     // Shorts metadata is a sibling overlay above the player's stacking context
     // (the player itself has z-index: 0). Mount beside it, not inside it.
     const overlayParent = doc.fullscreenElement?.contains(player) ? doc.fullscreenElement : scope;
     return { player, video, controls: shorts ? overlayParent : player.querySelector(".ytp-right-controls"), scope, shorts };
   }
-  globalThis.BridgePlayerTools = Object.freeze({ findSurface });
+  globalThis.BridgePlayerTools = Object.freeze({ findSurface, shortsRenderer });
 })();

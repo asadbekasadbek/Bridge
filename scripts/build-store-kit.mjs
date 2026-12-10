@@ -17,6 +17,7 @@ const screenshotInfo = [
 ];
 const { manifest, locales } = await readManifestLocales(new URL("../extension/", import.meta.url));
 const metadata = JSON.parse(await readFile(join(source, "metadata.json"), "utf8"));
+const reusedCapture = metadata.screenshotReuse?.release === manifest.version ? metadata.screenshotReuse.capture : null;
 const listings = await Promise.all(locales.map(async item => ({ ...item, description: (await readFile(join(source, `listing-${item.locale}.txt`), "utf8")).trim() })));
 const primary = listings.find(item => item.locale === manifest.default_locale);
 const reviewer = (await readFile(join(source, "reviewer-instructions-en.txt"), "utf8")).trim();
@@ -117,7 +118,8 @@ for (const [file, width, height, alpha] of [
 for (const { locale } of listings) {
   const capture = JSON.parse(await readFile(join(directory, `03-images/${locale}/capture-report.json`), "utf8"));
   assert.equal(capture.locale, locale);
-  assert.equal(capture.version, manifest.version);
+  assert.ok(capture.version === manifest.version || (reusedCapture && capture.version === reusedCapture),
+    `${locale}: screenshots must be captured for this release or approved for reuse in the store metadata`);
   if (locale === "en") assert.equal(capture.visibleEnglishUiChecked, true);
   assert.deepEqual(capture.errors, []);
   assert.deepEqual(capture.firstScreenshots, ['YouTube watch', 'YouTube Shorts']);

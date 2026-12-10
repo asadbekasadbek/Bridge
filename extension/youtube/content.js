@@ -789,6 +789,8 @@
     if (!preferencesReady) loadPreferences();
   }
   function scheduleAttach() { if (!attachTimer) attachTimer = setTimeout(attach, 100); }
+  const playerStructure = ["video", ".html5-video-player", ".ytp-right-controls",
+    ".ytp-caption-window-container", globalThis.BridgePlayerTools?.shortsRenderer].filter(Boolean).join(",");
   const structureObserver = new MutationObserver((mutations) => {
     if (host && !host.isConnected) { scheduleAttach(); return; }
     for (const mutation of mutations) {
@@ -796,8 +798,7 @@
       if (host?.contains(mutation.target)) continue;
       if (mutation.type === "attributes") { scheduleAttach(); return; }
       for (const node of [...mutation.addedNodes, ...mutation.removedNodes]) {
-        if (node.nodeType === 1 && (node.matches("video,.html5-video-player,.ytp-right-controls,.ytp-caption-window-container,ytd-reel-video-renderer,yt-reel-video-renderer")
-          || node.querySelector("video,.html5-video-player,.ytp-right-controls,.ytp-caption-window-container,ytd-reel-video-renderer,yt-reel-video-renderer"))) { scheduleAttach(); return; }
+        if (node.nodeType === 1 && (node.matches(playerStructure) || node.querySelector(playerStructure))) { scheduleAttach(); return; }
       }
     }
   });

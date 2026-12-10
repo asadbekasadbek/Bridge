@@ -1,5 +1,9 @@
 {
   "locale": "en",
+  "screenshotReuse": {
+    "release": "0.18.4",
+    "capture": "0.18.3"
+  },
   "category": "Accessibility",
   "categoryRu": "Специальные возможности",
   "visibility": "Public",

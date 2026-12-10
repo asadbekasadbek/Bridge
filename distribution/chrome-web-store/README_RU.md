@@ -1,7 +1,7 @@
-# Выпуск Bridge 0.18.3
+# Выпуск Bridge 0.18.4
 
-Готовая сборка: [bridge-0.18.3-lite.zip](../../dist/bridge-0.18.3-lite.zip).
-Полный комплект: [bridge-chrome-web-store-0.18.3.zip](../../dist/bridge-chrome-web-store-0.18.3.zip).
+Готовая сборка: [bridge-0.18.4-lite.zip](../../dist/bridge-0.18.4-lite.zip).
+Полный комплект: [bridge-chrome-web-store-0.18.4.zip](../../dist/bridge-chrome-web-store-0.18.4.zip).
 Распакуйте комплект и откройте `START_HERE.html`: поля с копированием,
 два набора текстов EN/RU, два набора скриншотов 1280×800 (EN/RU, по пять), иконка, два баннера, политика и инструкция проверяющему.
 Первые два скриншота — обычное видео YouTube и YouTube Shorts: по картинкам
