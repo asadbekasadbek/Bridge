@@ -17,11 +17,12 @@ test("язык берётся из автоматической исходной
     captionTracks: [
       { languageCode: "ru", name: { simpleText: "Русский" } },
       { languageCode: "en", kind: "asr", name: { simpleText: "Английский (создано автоматически)" }, isTranslatable: true }
-    ], translationLanguages: [{ languageCode: "ru" }, { languageCode: "de" }]
+    ], translationLanguages: [{ languageCode: "ru", languageName: { simpleText: "Орос" } }, { languageCode: "de" }]
   } } });
   assert.equal(source.code, "en");
   assert.equal(source.canTranslate, true);
   assert.deepEqual(source.translations, ["ru", "de"]);
+  assert.deepEqual(source.translationLabels, { ru: "Орос" });
 });
 
 test("JSON читается без выполнения кода, фигурные скобки и кавычки в названии безопасны", () => {

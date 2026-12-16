@@ -1,5 +1,7 @@
 (() => {
   const shortsRenderer = ":is(ytd-reel-video-renderer, yt-reel-video-renderer, ytd-reel-video-renderer-cow)";
+  const labeledPlayer = '[tabindex][aria-label*="YouTube" i]';
+  const playerSelector = `${labeledPlayer}, .html5-video-player`;
   function visible(element) {
     if (!element?.isConnected || !element.getClientRects().length) return false;
     const style = getComputedStyle(element);
@@ -7,7 +9,7 @@
   }
   function findSurface(doc = document, path = location.pathname) {
     const shorts = path.startsWith("/shorts/");
-    const candidates = doc.querySelectorAll(shorts ? `#shorts-player, ${shortsRenderer} .html5-video-player` : "#movie_player, .html5-video-player");
+    const candidates = doc.querySelectorAll(shorts ? `${labeledPlayer}, ${shortsRenderer} .html5-video-player` : playerSelector);
     const area = (element) => {
       const box = element.getBoundingClientRect();
       return Math.max(0, Math.min(innerWidth, box.right) - Math.max(0, box.left)) * Math.max(0, Math.min(innerHeight, box.bottom) - Math.max(0, box.top));
@@ -24,7 +26,9 @@
     // Shorts metadata is a sibling overlay above the player's stacking context
     // (the player itself has z-index: 0). Mount beside it, not inside it.
     const overlayParent = doc.fullscreenElement?.contains(player) ? doc.fullscreenElement : scope;
-    return { player, video, controls: shorts ? overlayParent : player.querySelector(".ytp-right-controls"), scope, shorts };
+    const controls = shorts ? overlayParent : player.querySelector(".ytp-right-controls")
+      || globalThis.BridgeLanguageTools.findSettingsButton(player)?.parentElement;
+    return { player, video, controls, scope, shorts };
   }
-  globalThis.BridgePlayerTools = Object.freeze({ findSurface, shortsRenderer });
+  globalThis.BridgePlayerTools = Object.freeze({ findSurface, playerSelector, shortsRenderer });
 })();

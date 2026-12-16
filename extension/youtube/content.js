@@ -789,7 +789,7 @@
     if (!preferencesReady) loadPreferences();
   }
   function scheduleAttach() { if (!attachTimer) attachTimer = setTimeout(attach, 100); }
-  const playerStructure = ["video", ".html5-video-player", ".ytp-right-controls",
+  const playerStructure = ["video", globalThis.BridgePlayerTools?.playerSelector, ".ytp-right-controls",
     ".ytp-caption-window-container", globalThis.BridgePlayerTools?.shortsRenderer].filter(Boolean).join(",");
   const structureObserver = new MutationObserver((mutations) => {
     if (host && !host.isConnected) { scheduleAttach(); return; }
@@ -840,10 +840,13 @@
     renderLanguages();
   });
   document.addEventListener("click", (event) => {
-    if (!enabled || !languageReady || !event.isTrusted || !(event.target instanceof Element)) return;
-    const row = event.target.closest('.ytp-menuitem, yt-list-item-view-model[role="menuitemradio"]');
-    if ((player?.contains(row) || (host?.classList.contains("bridge-shorts") && row?.closest("yt-sheet-view-model"))) && languageTools.isLanguageChoice(row)
-      && !languageTools.isTargetTrack(languageTools.labelOf(row), targetLanguage, { sourceCode: sourcePreference === "auto" ? sourceMetadata?.code : sourcePreference })) {
+    if (platform || !enabled || !languageReady || !event.isTrusted || !(event.target instanceof Element)) return;
+    const row = event.target.closest('[role="menuitemradio"]');
+    if ((player?.contains(row) || host?.classList.contains("bridge-shorts")) && languageTools.isLanguageChoice(row)
+      && !languageTools.isTargetTrack(languageTools.labelOf(row), targetLanguage, {
+        sourceCode: sourcePreference === "auto" ? sourceMetadata?.code : sourcePreference,
+        translationLabels: sourceMetadata?.translationLabels
+      })) {
       disable("Язык субтитров YouTube изменён вручную. Нажмите Bridge для возврата к сохранённому языку перевода.");
     }
   }, true);

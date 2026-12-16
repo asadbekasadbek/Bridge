@@ -34,11 +34,18 @@
       || associated.find((track) => track.kind === "asr")
       || tracks[audio?.defaultCaptionTrackIndex] || associated[0];
     if (!source || !/^[a-z]{2,3}(?:-[a-z0-9]+)*$/i.test(source.languageCode || "")) return null;
+    const translations = Array.isArray(captions.translationLanguages)
+      ? captions.translationLanguages.filter(item => typeof item?.languageCode === "string")
+      : [];
+    const translationLabels = Object.fromEntries(translations
+      .filter(item => typeof item.languageName?.simpleText === "string")
+      .map(item => [item.languageCode.toLowerCase(), item.languageName.simpleText]));
     return {
       code: source.languageCode,
       label: typeof source.name?.simpleText === "string" ? source.name.simpleText : source.languageCode,
       canTranslate: source.isTranslatable === true,
-      translations: Array.isArray(captions.translationLanguages) ? captions.translationLanguages.map((item) => item.languageCode) : []
+      translations: translations.map(item => item.languageCode),
+      translationLabels
     };
   }
   function readSource(documentRoot, videoId) {

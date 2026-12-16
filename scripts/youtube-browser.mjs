@@ -297,6 +297,13 @@ try {
   await legacy.locator(".bridge-youtube-toggle").click();
   await legacy.waitForFunction(() => document.documentElement.dataset.captionLanguage === "ru");
   await legacy.close();
+  const named = await context.newPage();
+  await named.goto("https://www.youtube.com/watch?v=named_caption");
+  await named.locator(".bridge-youtube-toggle").click();
+  await named.locator("#bridge-youtube-status").filter({ hasText: "Английский - Interview captions → русский" })
+    .waitFor({ state: "attached", timeout: 6500 });
+  assert.equal(await named.locator("html").getAttribute("data-caption-language"), "ru");
+  await named.close();
   const manual = await context.newPage();
   await manual.goto("https://www.youtube.com/watch?v=manual_source");
   await manual.locator(".bridge-language-settings").click();

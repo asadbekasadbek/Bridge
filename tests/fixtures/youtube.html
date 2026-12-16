@@ -11,8 +11,23 @@ body{margin:0;background:#10131c;color:#fff;font:16px Arial,sans-serif}header{pa
   menu.style.cssText = "display:none;position:absolute;right:20px;bottom:70px;background:#222b40;padding:16px;z-index:5";
   document.querySelector("#movie_player").append(menu);
   const scenario = new URL(location.href).searchParams.get("v");
+  const cc = document.querySelector('button[aria-label="Субтитры"]');
+  if (scenario === "named_caption") {
+    const player = gear.closest(".html5-video-player");
+    player.id = "fixture-video";
+    player.className = "";
+    player.tabIndex = -1;
+    player.setAttribute("aria-label", "Проигрыватель YouTube");
+    player.style.cssText = "display:block;height:540px;position:relative;overflow:hidden";
+    gear.className = "fixture-control";
+    cc.className = "fixture-control";
+    gear.parentElement.className = "";
+    gear.parentElement.prepend(gear);
+    menu.className = "fixture-language-menu";
+  }
   const originalLanguage = scenario === "russian_source" ? "ru" : scenario === "korean_source" ? "ko" : "en";
-  const originalLabel = originalLanguage === "ru" ? "Русский" : originalLanguage === "ko" ? "Корейский (создано автоматически)" : "English";
+  const originalLabels = { en: "English", ru: "Русский", ko: "Корейский (создано автоматически)" };
+  const originalLabel = scenario === "named_caption" ? "Английский - Interview captions" : originalLabels[originalLanguage];
   let selected = originalLabel;
   document.documentElement.dataset.captionLanguage = originalLanguage;
   const metadata = document.createElement("script");
@@ -26,23 +41,34 @@ body{margin:0;background:#10131c;color:#fff;font:16px Arial,sans-serif}header{pa
   }) + ";";
   document.head.append(metadata);
   const row = (label, action, radio = false) => {
-    const element = document.createElement("div"); element.className = "ytp-menuitem";
+    const element = document.createElement("div");
+    if (scenario !== "named_caption") element.className = "ytp-menuitem";
     element.style.cssText = "padding:8px;cursor:pointer";
     element.setAttribute("role", radio ? "menuitemradio" : "menuitem");
     if (radio) element.setAttribute("aria-checked", String(label === selected));
-    const text = document.createElement("div"); text.className = "ytp-menuitem-label"; text.textContent = label;
+    const text = document.createElement(scenario === "named_caption" ? "span" : "div");
+    if (scenario !== "named_caption") text.className = "ytp-menuitem-label";
+    text.textContent = label;
     element.append(text); element.addEventListener("click", action); return element;
   };
   function panel(title) {
     menu.replaceChildren();
-    const element = document.createElement("div"); element.className = "ytp-panel";
-    if (title) { const heading = document.createElement("div"); heading.className = "ytp-panel-title"; heading.textContent = title; element.append(heading); }
-    menu.append(element); return element;
+    const panel = document.createElement("div");
+    if (title) {
+      const heading = document.createElement("div");
+      heading.setAttribute("role", "heading");
+      heading.textContent = title;
+      panel.append(heading);
+    }
+    const list = document.createElement("div");
+    list.setAttribute("role", "menu");
+    panel.append(list); menu.append(panel); return list;
   }
   function rootMenu() {
     const element = panel("");
     const captions = row("Субтитры", tracksMenu);
-    const content = document.createElement("div"); content.className = "ytp-menuitem-content"; content.textContent = selected;
+    const content = document.createElement(scenario === "named_caption" ? "span" : "div");
+    content.textContent = selected;
     captions.append(content); element.append(captions);
   }
   function choose(label, language, translated = false) {
@@ -73,7 +99,7 @@ body{margin:0;background:#10131c;color:#fff;font:16px Arial,sans-serif}header{pa
     if (open) rootMenu();
   });
   document.documentElement.dataset.captionClicks = "0";
-  document.querySelector(".ytp-subtitles-button").addEventListener("click", (event) => {
+  cc.addEventListener("click", (event) => {
     const button = event.currentTarget;
     const on = button.getAttribute("aria-pressed") !== "true";
     button.setAttribute("aria-pressed", String(on));

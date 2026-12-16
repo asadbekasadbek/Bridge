@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+await import("../extension/youtube/control-labels.js");
 await import("../extension/youtube/language-tools.js");
 const { matchesLanguage, isTranslationMenu } = globalThis.BridgeLanguageTools;
 const { isTargetTrack, isTrackNotice } = globalThis.BridgeLanguageTools;
@@ -57,4 +58,11 @@ test("переведённая дорожка сравнивается по на
   assert.equal(matchesLanguage("Deutsch", "de-DE", "es"), true);
   assert.equal(matchesLanguage("Узбекский", "uz-UZ", "ru"), true);
   assert.equal(matchesLanguage("", "ru-RU", "ru"), false);
+});
+
+test("названия языков из плеера дополняют словарь браузера", () => {
+  const translationLabels = { en: "İngilis", es: "İspan" };
+  assert.equal(matchesLanguage("İspan", "es-ES", "az-AZ", translationLabels), true);
+  assert.equal(isTargetTrack("İngilis >> İspan", "es-ES", { sourceCode: "en-US", locale: "az-AZ", translationLabels }), true);
+  assert.equal(isTargetTrack("İngilis >> İspan", "ru-RU", { sourceCode: "en-US", locale: "az-AZ", translationLabels }), false);
 });

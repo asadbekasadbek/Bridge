@@ -8,7 +8,7 @@ body{margin:0;background:#10131c;color:white;font:16px Arial}header{padding:20px
 <script>
   var ytInitialPlayerResponse = {"videoDetails":{"videoId":"shorts_auto"},"captions":{"playerCaptionsTracklistRenderer":{"captionTracks":[{"languageCode":"en","kind":"asr","name":{"simpleText":"English"}}]}}};
   const sheet=document.querySelector('yt-sheet-view-model'), menu=sheet.querySelector('[role="menu"]'), heading=sheet.querySelector('h2');
-  const cc=document.querySelector('.ytmClosedCaptioningButtonButton');
+  const cc=document.querySelector('ytd-shorts-player-controls button[aria-pressed]');
   const delayedMenu=location.pathname.includes('auto'), missing=location.pathname.includes('missing');
   const controls=document.querySelector('ytd-shorts-player-controls'), controlsParent=controls.parentElement;
   if(delayedMenu)controls.remove();
@@ -34,8 +34,20 @@ body{margin:0;background:#10131c;color:white;font:16px Arial}header{padding:20px
     menu.append(row(russian,()=>choose(russian,'ru'),true));
     menu.append(row('Автоперевод',()=>{if(delayedMenu)setTimeout(translations,180);else translations();},true));
   }
-  function root(){show('Меню Shorts');if(!missing){const item=row('Субтитры',captions);const value=document.createElement('span');value.className='ytListItemViewModelSelectionText';value.textContent=selected;item.append(value);menu.append(item);}menu.append(row('Скорость воспроизведения',()=>{show('Скорость воспроизведения');menu.append(row('Обычная',()=>{sheet.hidden=true;},true));}));}
-  controls.querySelector('#menu-button button').onclick=()=>{if(sheet.hidden)root();};
+  function root(){
+    show('Меню Shorts');
+    if(delayedMenu)menu.append(row('Субтитры',()=>show('Описание')));
+    if(!missing){
+      const item=row('Субтитры',captions);
+      const value=document.createElement('span');
+      value.className='ytListItemViewModelSelectionText';
+      value.textContent=selected;
+      item.append(value);
+      menu.append(item);
+    }
+    menu.append(row('Скорость воспроизведения',()=>{show('Скорость воспроизведения');menu.append(row('Обычная',()=>{sheet.hidden=true;},true));}));
+  }
+  controls.querySelector('button[aria-label="Ещё"], button[aria-label="More"], button[aria-label="More actions"]').onclick=()=>{if(sheet.hidden)root();};
   document.addEventListener('keydown',(event)=>{if(event.key==='Escape')sheet.hidden=true;});
   window.fixtureCaption=(text)=>{const layer=document.querySelector('#shorts-player .ytp-caption-window-container');layer.replaceChildren();if(text){const span=document.createElement('span');span.className='ytp-caption-segment';span.textContent=text;layer.append(span);}};
   window.fixtureNextShort=()=>{
