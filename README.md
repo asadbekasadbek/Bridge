@@ -15,7 +15,7 @@
 
 Bridge is a Chrome extension that reads available video subtitles aloud and helps you listen to translated captions. Speech runs on your computer with separately installed voice packs or a compatible local system voice.
 
-**Version 0.18.6** finds YouTube caption controls by their labels and roles across 83 interface language variants. It also recognizes named caption tracks in the translation menu. English and Russian store text and separate screenshot sets are included. Voice display names follow the interface language; saved voice identities remain unchanged. The YouTube notification fix from 0.18.1 is retained: track names, “auto-generated” notices and the settings hint are excluded from subtitle speech.
+**Version 0.18.7** shows a localized notification when subtitles are unavailable. It can be dismissed, disappears after 10 seconds, and closes automatically when captions arrive. Bridge finds YouTube caption controls by their labels and roles across 83 interface language variants. It also recognizes named caption tracks in the translation menu. English and Russian store text and separate screenshot sets are included. Voice display names follow the interface language; saved voice identities remain unchanged. The YouTube notification fix from 0.18.1 is retained: track names, “auto-generated” notices and the settings hint are excluded from subtitle speech.
 
 ### YouTube videos and Shorts
 
@@ -54,7 +54,7 @@ Install Bridge from the [Chrome Web Store](https://chromewebstore.google.com/det
 4. Open Bridge's settings, choose your interface and result languages, and install one voice or select a compatible local system voice.
 5. Open a supported video with captions and enable Bridge in the player.
 
-When a ZIP is available in [GitHub Releases](https://github.com/asadbekasadbek/Bridge/releases), you can instead extract that extension ZIP into a permanent folder and load it in the same way. Use `bridge-0.18.6-lite.zip`.
+When a ZIP is available in [GitHub Releases](https://github.com/asadbekasadbek/Bridge/releases), you can instead extract that extension ZIP into a permanent folder and load it in the same way. Use `bridge-0.18.7-lite.zip`.
 
 To update, replace the files in the same folder, click **Reload** for Bridge in `chrome://extensions`, and reload video tabs. Keep the same installation to retain settings and installed voice packs. End users do not need Node.js, a server or an API key.
 
@@ -95,7 +95,7 @@ npm run package
 npm run store:kit
 ```
 
-Outputs: `dist/bridge-0.18.6-lite.zip` and `dist/bridge-chrome-web-store-0.18.6.zip`. Build outputs are ignored by Git; upload release files separately if you want to distribute them through Releases and count their downloads.
+Outputs: `dist/bridge-0.18.7-lite.zip` and `dist/bridge-chrome-web-store-0.18.7.zip`. Build outputs are ignored by Git; upload release files separately if you want to distribute them through Releases and count their downloads.
 
 Voice weights (`*.onnx`) are excluded from Git. The extension downloads chosen voices through its installer; normal checks and packaging do not require archived weights. Optional real-model tests and screenshot recapture need local test models; see [archive setup notes](archive/README.md).
 
@@ -105,7 +105,7 @@ The publisher supplies their account/contact details, hosts the privacy policy a
 
 Vendor patches are reproducible: `npm install` runs `postinstall`; `npm run vendor:prepare` restores the pinned patches manually, including after replacing the vendor folder. Both the source revision and checksums are checked. If scripts are disabled during installation, run `npm run vendor:prepare` separately.
 
-Browser checks use Playwright/Chromium in isolated profiles. Relevant scripts include `scripts/caption-notice-browser.mjs`, `scripts/ui-language-browser.mjs`, `scripts/youtube-browser.mjs`, `scripts/shorts-browser.mjs` and `scripts/platforms-browser.mjs`. Caption/control fixtures with substituted speech verify behaviour, not every live site's translation server. Real-model/offline checks are described in the linked reports; the 53 voice packs have not all been benchmarked for speech quality or performance.
+Browser checks use Playwright/Chromium in isolated profiles. Relevant scripts include `scripts/subtitle-alert-browser.mjs`, `scripts/caption-notice-browser.mjs`, `scripts/ui-language-browser.mjs`, `scripts/youtube-browser.mjs`, `scripts/shorts-browser.mjs` and `scripts/platforms-browser.mjs`. Caption/control fixtures with substituted speech verify behaviour, not every live site's translation server. Real-model/offline checks are described in the linked reports; the 53 voice packs have not all been benchmarked for speech quality or performance.
 
 Technical reports: [caption-notification fix](docs/caption-notice-2026-10-26.md), [interface languages](docs/ui-language-2026-10-26.md), [audio ducking](docs/ducking-2026-10-26.md), [runtime optimisation](docs/optimization-2026-10-26.md).
 
@@ -113,7 +113,7 @@ Technical reports: [caption-notification fix](docs/caption-notice-2026-10-26.md)
 
 Bridge — расширение Chrome, которое озвучивает доступные субтитры видео и помогает слушать их перевод. Речь создаётся на компьютере: отдельным голосовым пакетом или подходящим локальным голосом системы.
 
-**Версия 0.18.6** находит элементы управления субтитрами YouTube по подписям и ролям в 83 вариантах языка интерфейса. Bridge также распознаёт дорожки с названием автора при выборе перевода. Подготовлены отдельные английский и русский наборы скриншотов и текстов карточки. Имена голосов отображаются на языке интерфейса, сохранённые идентификаторы голосов остаются прежними. Сохранено исправление YouTube из 0.18.1: названия дорожек, «создано автоматически» и подсказка настроек не попадают в озвучку субтитров.
+**Версия 0.18.7** показывает уведомление о недоступных субтитрах на языке интерфейса. Его можно закрыть крестиком, оно автоматически исчезает через 10 секунд или при появлении субтитров. Bridge находит элементы управления субтитрами YouTube по подписям и ролям в 83 вариантах языка интерфейса. Bridge также распознаёт дорожки с названием автора при выборе перевода. Подготовлены отдельные английский и русский наборы скриншотов и текстов карточки. Имена голосов отображаются на языке интерфейса, сохранённые идентификаторы голосов остаются прежними. Сохранено исправление YouTube из 0.18.1: названия дорожек, «создано автоматически» и подсказка настроек не попадают в озвучку субтитров.
 
 ### Обычные видео YouTube и Shorts
 
@@ -152,7 +152,7 @@ Bridge — расширение Chrome, которое озвучивает до
 4. В настройках Bridge выберите язык интерфейса и результата, установите один голос или выберите подходящий локальный голос системы.
 5. Откройте поддерживаемое видео с субтитрами и включите Bridge в плеере.
 
-Когда в [GitHub Releases](https://github.com/asadbekasadbek/Bridge/releases) появится `bridge-0.18.6-lite.zip`, его можно будет распаковать в постоянную папку и установить так же.
+Когда в [GitHub Releases](https://github.com/asadbekasadbek/Bridge/releases) появится `bridge-0.18.7-lite.zip`, его можно будет распаковать в постоянную папку и установить так же.
 
 Для обновления замените файлы в той же папке, нажмите **↻** у Bridge в `chrome://extensions` и обновите вкладки видео. Сохранение прежней установки сохраняет настройки и голосовые пакеты. Пользователям не нужны Node.js, сервер и API-ключ.
 
@@ -193,7 +193,7 @@ npm run package
 npm run store:kit
 ```
 
-Результат: `dist/bridge-0.18.6-lite.zip` и `dist/bridge-chrome-web-store-0.18.6.zip`. Каталог `dist` исключён из Git. Для распространения через Releases и подсчёта скачиваний файлы сборки загружаются в релиз отдельно.
+Результат: `dist/bridge-0.18.7-lite.zip` и `dist/bridge-chrome-web-store-0.18.7.zip`. Каталог `dist` исключён из Git. Для распространения через Releases и подсчёта скачиваний файлы сборки загружаются в релиз отдельно.
 
 Голосовые веса (`*.onnx`) исключены из Git. Расширение скачивает выбранные голоса через свой установщик; обычные проверки и сборка не требуют архивных весов. Для необязательных проверок настоящих моделей и пересъёмки скриншотов нужны локальные тестовые модели: [пояснения к архиву](archive/README.md).
 
@@ -203,6 +203,6 @@ npm run store:kit
 
 Правки зависимостей воспроизводятся: `npm install` запускает `postinstall`, а `npm run vendor:prepare` восстанавливает закреплённые патчи вручную, в том числе после замены папки vendor. Проверяются исходная ревизия и контрольные суммы. При установке с отключёнными scripts выполните `npm run vendor:prepare` отдельно.
 
-Браузерные проверки используют Playwright/Chromium с временными профилями. Основные сценарии: `scripts/caption-notice-browser.mjs`, `scripts/ui-language-browser.mjs`, `scripts/youtube-browser.mjs`, `scripts/shorts-browser.mjs`, `scripts/platforms-browser.mjs`. Тестовые плееры с подменённым синтезом проверяют поведение, но не сервер перевода каждого сайта. Проверки настоящих моделей/офлайн-работы описаны в отчётах; качество и скорость всех 53 голосов отдельно не измерялись.
+Браузерные проверки используют Playwright/Chromium с временными профилями. Основные сценарии: `scripts/subtitle-alert-browser.mjs`, `scripts/caption-notice-browser.mjs`, `scripts/ui-language-browser.mjs`, `scripts/youtube-browser.mjs`, `scripts/shorts-browser.mjs`, `scripts/platforms-browser.mjs`. Тестовые плееры с подменённым синтезом проверяют поведение, но не сервер перевода каждого сайта. Проверки настоящих моделей/офлайн-работы описаны в отчётах; качество и скорость всех 53 голосов отдельно не измерялись.
 
 Технические отчёты: [исправление подсказок](docs/caption-notice-2026-10-26.md), [язык интерфейса](docs/ui-language-2026-10-26.md), [приглушение оригинала](docs/ducking-2026-10-26.md), [оптимизация движка](docs/optimization-2026-10-26.md).

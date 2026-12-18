@@ -24,6 +24,10 @@
   }
   const reader = globalThis.BridgeCaptionTracks.createTrackReader(() => notify(), (reason) => invalid(reason));
   const captionLayers = (root = player) => [...root?.querySelectorAll(captionSelector) || []].filter((layer) => !layer.closest('button, [role="button"], [role="menu"], [role="listbox"], .bridge-youtube-control'));
+  function hasCaptionText() {
+    return tracksOf(video).some((track) => track.activeCues?.length)
+      || captionLayers().some((layer) => visible(layer) && layer.textContent.trim());
+  }
   function markCaptions() {
     if (!active) return;
     const root = player?.getRootNode();
@@ -122,7 +126,11 @@
       const text = track ? Array.from({ length: Math.min(3, cues?.length || 0) }, (_, index) => cues[index].text).join(" ") : captionLayers(root).map((layer) => layer.textContent).join(" ");
       if (!code) code = await globalThis.BridgeLocalTranslation.detectLanguage(text);
       check();
-      if (!code) throw globalThis.BridgeLocalTranslation.failure("Не удалось определить язык субтитров. Выберите исходный язык слева в Bridge и повторите запуск.");
+      if (!code) {
+        const error = globalThis.BridgeLocalTranslation.failure("Не удалось определить язык субтитров. Выберите исходный язык слева в Bridge и повторите запуск.");
+        if (!tracks.length && !text.trim()) error.captionsUnavailable = true;
+        throw error;
+      }
       if (same(code, target)) {
         if (track && reader.select(code, code)) { selectedLanguage = code; markCaptions(); return result(); }
         domTarget = selectedLanguage = code; markCaptions(); return result();
@@ -222,7 +230,7 @@
     host.style.maxWidth = `${Math.max(140, Math.min(box.width - 24, innerWidth - 24))}px`;
   }
   globalThis.BridgePlatform = Object.freeze({
-    ...profile, findSurface, bind, position, source, selectLanguage,
+    ...profile, findSurface, bind, position, source, selectLanguage, hasCaptionText,
     translationStatus(source, target) { return local.status(source, target); },
     prepareTranslation(source, target, options) { return local.prepare(source, target, options); },
     cancelTranslation() { local.destroy(); },

@@ -226,6 +226,8 @@
     ["Голос не ответил. Откройте настройки Bridge и проверьте локальный голос.", "The voice did not respond. Open Bridge settings and check the local voice.", "Ovoz javob bermadi. Bridge sozlamalarida mahalliy ovozni tekshiring."],
     ["Голос не сообщил о завершении речи. Выберите другой локальный голос в Bridge.", "The voice did not report completion. Choose another local voice in Bridge.", "Ovoz tugagani haqida xabar bermadi. Bridge’da boshqa mahalliy ovozni tanlang."],
     ["Синтез речи занимает слишком много времени. Попробуйте системный голос в настройках Bridge.", "Speech synthesis is taking too long. Try a system voice in Bridge settings.", "Nutq yaratish juda ko‘p vaqt olyapti. Bridge sozlamalaridan tizim ovozini sinab ko‘ring."],
+    ["Субтитры пока недоступны.", "Subtitles are currently unavailable.", "Hozircha subtitrlar mavjud emas."],
+    ["Закрыть уведомление", "Close notification", "Bildirishnomani yopish"],
     ["Субтитры сейчас не отображаются. Перезапустите озвучку кнопкой Bridge.", "Captions are not visible now. Restart speech with the Bridge button.", "Hozir subtitrlar ko‘rinmayapti. Bridge tugmasi bilan ovozli o‘qishni qayta yoqing."],
     ["Не удалось перевести субтитры локально. Повторите запуск Bridge.", "Could not translate captions locally. Try starting Bridge again.", "Subtitrlarni mahalliy tarjima qilib bo‘lmadi. Bridge’ni qayta ishga tushiring."],
     ["Введите текст для проверки голоса.", "Enter text to preview the voice.", "Ovozni sinash uchun matn kiriting."],

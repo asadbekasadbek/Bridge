@@ -7,6 +7,7 @@
   const i18n = globalThis.BridgeI18n;
   const platform = globalThis.BridgePlatform || null;
   const platformName = platform?.name || "YouTube";
+  const missingCaptionStatus = `${platformName} не передал текст субтитров. Откройте настройки Bridge в плеере и нажмите «Повторить запуск».`;
   const frameToken = crypto.randomUUID();
   const languageNames = new Intl.DisplayNames(["ru"], { type: "language" });
   const audioMixer = globalThis.BridgeAudioMixer.createVideoMixer();
@@ -38,6 +39,7 @@
   let languageRetryTimer = null, languageAttempts = 0;
   let targetLanguage = "", sourceLanguage = "", blockedCaption = "", languageLabel = "";
   let captionDeadline = null, captionSeen = false, captionWaitExpired = false;
+  let captionAlert, captionAlertTimer = null, captionAlertShown = false, waitingForCaptionText = false;
   let statusText = `Нажмите «Озвучить субтитры» — Bridge выберет доступную дорожку ${platformName}.`;
   let statusAttention = false;
   let translationAbort = null;
@@ -317,6 +319,20 @@
     setText(panelStatus, statusText);
     if (changed && enabled) send({ type: "state" });
   }
+  function hideCaptionAlert() {
+    clearTimeout(captionAlertTimer);
+    if (captionAlert) captionAlert.hidden = true;
+  }
+  function showCaptionAlert() {
+    if (!enabled || !captionAlert || captionAlertShown) return;
+    captionAlertShown = true;
+    captionAlert.hidden = false;
+    captionAlertTimer = setTimeout(hideCaptionAlert, 10000);
+  }
+  function resetCaptionAlert() {
+    hideCaptionAlert();
+    captionAlertShown = false;
+  }
   function clearPending() {
     translationAbort?.abort(); translationAbort = null;
     audioMixer.stop();
@@ -341,6 +357,9 @@
     clearInterval(heartbeat);
     clearTimeout(startTimeout);
     clearTimeout(captionDeadline);
+    captionDeadline = null;
+    waitingForCaptionText = false;
+    resetCaptionAlert();
     clearTimeout(languageRetryTimer);
     languageAttempts = 0;
     languageController?.abort();
@@ -375,6 +394,11 @@
       }
     }
     return "";
+  }
+  function hasCaptionText() {
+    if (platform) return platform.hasCaptionText();
+    if (captionLayer && !captionLayer.getClientRects().length) return false;
+    return Boolean(visibleCaption());
   }
   function speakPending(force = false) {
     if (!enabled || !languageReady || !pendingText || !video || video.paused || video.ended || video.seeking) return;
@@ -423,13 +447,28 @@
   function readCaption() {
     captionTimer = null;
     firstChangeAt = 0;
-    if (!enabled || !languageReady || !video || video.paused || video.ended || video.seeking) return;
+    if (!enabled || !video || video.ended || video.seeking) return;
+    if (!languageReady) {
+      if ((waitingForCaptionText || captionAlert?.hidden === false) && hasCaptionText()) {
+        hideCaptionAlert();
+        if (!waitingForCaptionText) return;
+        waitingForCaptionText = false;
+        captionAttempted = false;
+        languageAttempts = 0;
+        ensureCaptions();
+      }
+      return;
+    }
     if (captionLayer) {
       const style = getComputedStyle(captionLayer);
       if (style.display === "none" || style.visibility === "hidden" || captionLayer.getAttribute("aria-hidden") === "true" || !captionLayer.getClientRects().length) {
+        if (video.paused) return;
         clearPending();
         send({ type: "quiet" });
-        render("Субтитры сейчас не отображаются. Перезапустите озвучку кнопкой Bridge.", true);
+        render("Субтитры сейчас не отображаются. Перезапустите озвучку кнопкой Bridge.");
+        // Caption containers can be hidden briefly between real cues.
+        captionSeen = false;
+        startCaptionDeadline();
         return;
       }
     }
@@ -438,14 +477,18 @@
     if (blockedCaption && current === blockedCaption) return;
     blockedCaption = "";
     if (!current) {
+      if (video.paused) return;
       previousText = "";
       if (pendingText) speakPending(!naturalSpeech);
-      if (!speaking && !captionWaitExpired) render(`Язык выбран: ${languageLabel}. Ждём следующую реплику ${platformName}.`);
+      if (!speaking) render(captionWaitExpired ? missingCaptionStatus : `Язык выбран: ${languageLabel}. Ждём следующую реплику ${platformName}.`);
       return;
     }
     captionSeen = true;
     captionWaitExpired = false;
     clearTimeout(captionDeadline);
+    captionDeadline = null;
+    resetCaptionAlert();
+    if (video.paused) return;
     const difference = captionDifference(previousText, current);
     previousText = current;
     if (!difference.text) return;
@@ -497,7 +540,11 @@
       clearPending();
       send({ type: "quiet" });
       const retry = error.retryable !== false && languageAttempts < 3;
-      render(`${error.message}${retry ? " Повторим выбор автоматически." : ""}`, true);
+      render(`${error.message}${retry ? " Повторим выбор автоматически." : ""}`, !error.captionsUnavailable);
+      if (error.captionsUnavailable) {
+        showCaptionAlert();
+        waitingForCaptionText = !retry && !hasCaptionText();
+      }
       if (retry) languageRetryTimer = setTimeout(() => {
         if (!enabled || languageController !== controller) return;
         captionAttempted = false;
@@ -506,19 +553,24 @@
     });
   }
   function startCaptionDeadline() {
-    clearTimeout(captionDeadline);
-    if (!enabled || !languageReady || captionSeen || video?.paused || video?.readyState < 2) return;
+    if (captionDeadline !== null || !enabled || !languageReady || captionSeen || captionWaitExpired || video?.paused || video?.readyState < 2) return;
     captionDeadline = setTimeout(() => {
-      if (!enabled || captionSeen || video?.paused) return;
+      captionDeadline = null;
+      if (!enabled || captionSeen || video?.paused || video?.ended) return;
       captionWaitExpired = true;
-      render(`${platformName} не передал текст субтитров. Откройте настройки Bridge в плеере и нажмите «Повторить запуск».`, true);
+      render(missingCaptionStatus);
+      showCaptionAlert();
     }, 18000);
   }
-  function quietVideo() {
+  function quietVideo(event) {
     if (!enabled) return;
     clearPending();
     voiceDetector.stop(); estimatedGender = ""; detectorStatus = "waiting"; voiceChoice = null;
-    clearTimeout(captionDeadline);
+    // A looping Short can seek back before the caption timeout elapses.
+    if (event?.type !== "seeking") {
+      clearTimeout(captionDeadline);
+      captionDeadline = null;
+    }
     send({ type: "quiet" });
     render(video?.ended ? "Видео закончилось. Можно отключить озвучку." : "Озвучка ждёт продолжения видео.");
   }
@@ -629,6 +681,7 @@
       disable("Откройте видео YouTube.");
       attachVideo(null);
       host?.remove();
+      captionAlert?.remove();
       return;
     }
     const page = location.pathname + location.search;
@@ -643,6 +696,7 @@
       captionLayer = null;
       captionObserver.disconnect();
       host?.remove();
+      captionAlert?.remove();
       return;
     }
     if (platform && player && player !== nextPlayer && (enabled || starting)) disable("Плеер изменился. Включите озвучку для нового видео.");
@@ -669,6 +723,21 @@
       notice.className = "bridge-youtube-notice";
       notice.setAttribute("role", "status");
       notice.setAttribute("aria-live", "polite");
+      captionAlert = document.createElement("div");
+      captionAlert.className = "bridge-caption-alert";
+      captionAlert.hidden = true;
+      const alertText = document.createElement("span");
+      alertText.setAttribute("role", "status");
+      alertText.textContent = "Субтитры пока недоступны.";
+      const closeAlert = document.createElement("button");
+      closeAlert.type = "button";
+      closeAlert.className = "bridge-caption-alert-close";
+      closeAlert.setAttribute("aria-label", "Закрыть уведомление");
+      closeAlert.textContent = "×";
+      closeAlert.addEventListener("click", hideCaptionAlert);
+      captionAlert.append(alertText, closeAlert);
+      captionAlert.addEventListener("click", event => event.stopPropagation());
+      captionAlert.addEventListener("keydown", event => event.stopPropagation());
       menuButton = document.createElement("button");
       menuButton.type = "button";
       menuButton.className = "bridge-language-settings";
@@ -777,6 +846,8 @@
       host.addEventListener("click", (event) => event.stopPropagation());
       host.addEventListener("keydown", (event) => { event.stopPropagation(); if (event.key === "Escape") { showPanel(false); menuButton.focus(); } });
       host.append(button, menuButton, notice, settingsPanel);
+      if (platform) host.append(captionAlert);
+      else i18n.mount(captionAlert);
       i18n.mount(host);
       renderLanguages();
     }
@@ -784,6 +855,9 @@
     host.classList.toggle("bridge-platform-control", Boolean(platform));
     render();
     if (host.parentElement !== controls) controls.prepend(host);
+    // Watch controls fade out during playback; the alert belongs to the video surface.
+    const alertParent = platform ? host : surface.shorts ? controls : player;
+    if (captionAlert.parentElement !== alertParent) alertParent.append(captionAlert);
     platform?.position(host);
     refreshSource();
     if (!preferencesReady) loadPreferences();
@@ -792,10 +866,10 @@
   const playerStructure = ["video", globalThis.BridgePlayerTools?.playerSelector, ".ytp-right-controls",
     ".ytp-caption-window-container", globalThis.BridgePlayerTools?.shortsRenderer].filter(Boolean).join(",");
   const structureObserver = new MutationObserver((mutations) => {
-    if (host && !host.isConnected) { scheduleAttach(); return; }
+    if (host && (!host.isConnected || !captionAlert.isConnected)) { scheduleAttach(); return; }
     for (const mutation of mutations) {
       // Our own labels and settings do not change the YouTube player surface.
-      if (host?.contains(mutation.target)) continue;
+      if (host?.contains(mutation.target) || captionAlert?.contains(mutation.target)) continue;
       if (mutation.type === "attributes") { scheduleAttach(); return; }
       for (const node of [...mutation.addedNodes, ...mutation.removedNodes]) {
         if (node.nodeType === 1 && (node.matches(playerStructure) || node.querySelector(playerStructure))) { scheduleAttach(); return; }

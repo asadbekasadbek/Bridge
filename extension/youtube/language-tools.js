@@ -45,6 +45,7 @@
     return names.has(destination) || names.has(language) || Boolean(playerLabel && (destination === playerLabel || language === playerLabel));
   }
   const translated = label => />>|»|→|➜/.test(label || "");
+  const captionsUnavailable = message => Object.assign(new Error(message), { captionsUnavailable: true });
   const generated = /(?:auto[ -]?generated|создан[оы]? автоматически|автоматически создан[оы]?|\[авто\]|\(авто\)|automatisch.{0,12}generiert|generad[oa].{0,12}autom[aá]tic|g[ée]n[ée]r[ée].{0,12}automatique|자동 생성|自動生成|自动生成)/i;
   function isTargetTrack(label, target, { sourceCode = "", locale, translationLabels } = {}) {
     const differentSource = sourceCode && sourceCode.split(/[-_]/)[0] !== target.split(/[-_]/)[0];
@@ -160,7 +161,7 @@
     const waitFor = async (read, message) => {
       const deadline = Date.now() + 4000;
       do { check(); const value = read(); if (value) return value; await new Promise((resolve) => setTimeout(resolve, 80)); } while (Date.now() < deadline);
-      throw new Error(message);
+      throw message instanceof Error ? message : new Error(message);
     };
     let ownsMenu = false;
     const close = () => {
@@ -183,7 +184,7 @@
           button.click();
           ownsMenu = true;
         }
-        return waitFor(captionRow, "YouTube не предоставил меню субтитров для этого Shorts.");
+        return waitFor(captionRow, captionsUnavailable("YouTube не предоставил меню субтитров для этого Shorts."));
       };
       const reopenRoot = async () => {
         // Shorts closes the language sheet asynchronously after a selection.
@@ -249,9 +250,9 @@
         if (result) return result;
         await new Promise((resolve) => setTimeout(resolve, 100));
       } while (Date.now() < deadline);
-      throw new Error(error);
+      throw error instanceof Error ? error : new Error(error);
     }
-    const cc = await waitFor(() => findCaptionButton(player), "YouTube не предоставил субтитры для этого видео.", 5000);
+    const cc = await waitFor(() => findCaptionButton(player), captionsUnavailable("YouTube не предоставил субтитры для этого видео."), 5000);
     check();
     if (cc.getAttribute("aria-pressed") !== "true") cc.click();
     let ownsMenu = false;
@@ -266,7 +267,7 @@
         if (currentMenu()) gear.click();
         gear.click();
         ownsMenu = true;
-        return waitFor(captionRow, "Не удалось открыть список субтитров YouTube. Проверьте доступность CC и язык интерфейса сайта.");
+        return waitFor(captionRow, captionsUnavailable("Не удалось открыть список субтитров YouTube. Проверьте доступность CC и язык интерфейса сайта."));
       }
       let root = await openRoot();
       if (manualSource) {
